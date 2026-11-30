@@ -26,7 +26,7 @@ struct ContentView: View {
             footer
         }
         .frame(width: 380, height: 560)
-        .onDrop(of: [UTType.fileURL, UTType.url, UTType.plainText], isTargeted: $dropTargeted) { providers in
+        .onDrop(of: [UTType.fileURL, UTType.url, UTType.plainText, UTType.image, UTType.data], isTargeted: $dropTargeted) { providers in
             model.receive(providers)
             return true
         }

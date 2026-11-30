@@ -1,5 +1,6 @@
 # Releases main: when Resources/Info.plist carries a version that has no GitHub release yet, this
 # runs scripts/release.sh (test, universal build, Developer ID signature, notarisation, release).
+# Pull requests, and versions already released, only run the tests.
 # Installed copies then update themselves within a day.
 #
 # Needs these repository secrets (see README › Releasing from GitHub):
@@ -13,10 +14,11 @@ name: Release
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: release
+  group: release-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 permissions:
@@ -35,7 +37,10 @@ jobs:
         run: |
           VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            echo "Pull request: tests only."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          elif gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "v$VERSION is already released; bump CFBundleShortVersionString to release."
             echo "release=false" >> "$GITHUB_OUTPUT"
           else

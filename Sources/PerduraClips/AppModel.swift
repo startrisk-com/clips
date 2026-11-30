@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 import QuickLookThumbnailing
 import ServiceManagement
 
@@ -207,6 +208,17 @@ final class AppModel: ObservableObject {
                 _ = p.loadObject(ofClass: String.self) { s, _ in
                     guard let s else { return }
                     Task { @MainActor in self.sendText(s) }
+                }
+            } else if let type = p.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .data) == true }) {
+                // A file that isn't on disk yet: the screenshot thumbnail, an image dragged out
+                // of Photos or a browser. Its temporary copy is gone once this returns.
+                let suggested = p.suggestedName
+                _ = p.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
+                    guard let url else { return }
+                    let ext = url.pathExtension.isEmpty ? (UTType(type)?.preferredFilenameExtension ?? "") : url.pathExtension
+                    let name = suggested.map { ext.isEmpty || $0.hasSuffix(".\(ext)") ? $0 : "\($0).\(ext)" }
+                    guard let staged = Store.stageCopy(of: url, name: name) else { return }
+                    Task { @MainActor in self.sendFiles([staged]) }
                 }
             }
         }
