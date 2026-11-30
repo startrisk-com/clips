@@ -48,3 +48,23 @@ and `gh`). Installed copies pick it up within a day.
 The updater (`Sources/PerduraClips/Updater.swift`) asks GitHub for the latest release, downloads
 `Perdura-Clips-<version>.zip`, and installs it only if it's signed by the same Developer ID as
 the running copy and notarised by Apple, then relaunches.
+
+### Releasing from GitHub
+
+`.github/workflows/release.yml` runs on every push to main: if the version in
+`Resources/Info.plist` has no release yet, it runs `scripts/release.sh` on a macOS runner;
+otherwise it just runs the tests. So releasing is: bump the version, merge to main.
+
+One-time setup, on the Mac that has the Developer ID certificate:
+
+1. Keychain Access › login › My Certificates › right-click **Developer ID Application: …** ›
+   Export… › save as `devid.p12` with a password.
+2. Store the secrets:
+
+       R=startrisk-com/clips
+       base64 -i devid.p12 | gh secret set DEVELOPER_ID_P12 --repo $R
+       gh secret set DEVELOPER_ID_P12_PASSWORD --repo $R          # paste the .p12 password
+       gh secret set ASC_API_KEY_P8 --repo $R < <path to the App Store Connect .p8>
+       gh secret set ASC_KEY_ID --repo $R --body <key ID>
+       gh secret set ASC_ISSUER_ID --repo $R --body <issuer ID>
+       rm devid.p12
