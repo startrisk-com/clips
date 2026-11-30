@@ -36,9 +36,7 @@ echo "==> Testing"
 swift test
 
 echo "==> Building universal binary (Apple Silicon + Intel)"
-swift build -c release --arch arm64 --arch x86_64
-BIN="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/PerduraClips"
-lipo -info "$BIN"
+BIN="$(scripts/universal.sh | tail -n 1)"
 
 rm -rf "$OUT"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

@@ -1,6 +1,6 @@
 # Releases main: when Resources/Info.plist carries a version that has no GitHub release yet, this
 # runs scripts/release.sh (test, universal build, Developer ID signature, notarisation, release).
-# Pull requests, and versions already released, only run the tests.
+# Pull requests, and versions already released, only run the tests and an unsigned universal build.
 # Installed copies then update themselves within a day.
 #
 # Needs these repository secrets (see README › Releasing from GitHub):
@@ -50,6 +50,10 @@ jobs:
       - name: Tests
         if: steps.version.outputs.release == 'false'
         run: swift test
+
+      - name: Universal build
+        if: steps.version.outputs.release == 'false'
+        run: scripts/universal.sh
 
       - name: Import the signing certificate
         if: steps.version.outputs.release == 'true'
