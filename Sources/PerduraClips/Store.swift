@@ -226,26 +226,4 @@ enum Store {
         items.sort { $0.date != $1.date ? $0.date > $1.date : $0.name < $1.name }
         return Array(items.prefix(limit))
     }
-
-    /// Looks for a synced "Clips" folder under OneDrive / CloudStorage (depth 2).
-    static func suggestFolder() -> String {
-        let fm = FileManager.default
-        let home = fm.homeDirectoryForCurrentUser
-        func dirs(_ u: URL) -> [URL] {
-            ((try? fm.contentsOfDirectory(at: u, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])) ?? [])
-                .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
-        }
-        let roots = [home.appendingPathComponent("Library/CloudStorage"), home]
-        for root in roots {
-            for top in dirs(root) where root != home || top.lastPathComponent.hasPrefix("OneDrive") {
-                let a = top.appendingPathComponent("Clips")
-                if fm.fileExists(atPath: a.path) { return a.path }
-                for sub in dirs(top) {
-                    let b = sub.appendingPathComponent("Clips")
-                    if fm.fileExists(atPath: b.path) { return b.path }
-                }
-            }
-        }
-        return ""
-    }
 }

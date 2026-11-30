@@ -161,8 +161,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     private func chooseFolder(_ done: @escaping (String?) -> Void) {
         popover.behavior = .applicationDefined // keep the popover open behind the panel
         let panel = NSOpenPanel()
-        panel.title = "Pick the shared Clips folder"
-        panel.message = "Pick the Clips folder that OneDrive syncs from the Perdura SharePoint."
+        panel.title = "Pick the shared folder"
+        panel.message = "Pick the folder you both sync through OneDrive."
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true

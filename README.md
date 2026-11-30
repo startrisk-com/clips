@@ -18,10 +18,10 @@ the web:
 1. Download [Perdura-Clips.zip](https://github.com/startrisk-com/perdura-clips/releases/latest/download/Perdura-Clips.zip),
    unzip, and move **Perdura Clips.app** to Applications. It's signed and notarised; macOS 13+,
    Apple Silicon and Intel.
-2. Sync the shared folder: in SharePoint/OneDrive on the web, open the folder (named **Clips**)
-   and click **Add shortcut to My files** or **Sync**.
-3. Open the app. Settings come up first: your name and the Clips folder (found automatically
-   once it's synced). Allow notifications when asked.
+2. Sync a shared folder: in SharePoint/OneDrive on the web, open the folder you'll both use and
+   click **Add shortcut to My files** or **Sync**.
+3. Open the app. Settings come up first: your name and that folder. Allow notifications when
+   asked.
 
 It updates itself from this repo's releases (checks daily; Settings › Check now).
 

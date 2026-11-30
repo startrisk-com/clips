@@ -330,7 +330,7 @@ struct SettingsView: View {
                             model.chooseFolder { picked in if let p = picked { folder = p } }
                         }
                     }
-                    Text("Use a SharePoint or OneDrive folder named Clips that you both sync. Open it in the browser and click Add shortcut to My files or Sync; it then shows up in Finder under OneDrive and this app finds it.")
+                    Text("Pick a SharePoint or OneDrive folder you both sync. To sync one, open it in the browser and click Add shortcut to My files or Sync; it then shows up in Finder under OneDrive.")
                         .font(.system(size: 11.5)).foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -367,7 +367,7 @@ struct SettingsView: View {
         }
         .onAppear {
             name = model.name
-            folder = model.folder.isEmpty ? Store.suggestFolder() : model.folder
+            folder = model.folder
             login = model.openAtLogin
         }
     }

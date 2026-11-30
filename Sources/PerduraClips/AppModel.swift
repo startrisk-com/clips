@@ -36,7 +36,6 @@ final class AppModel: ObservableObject {
         openAtLogin = d.object(forKey: "openAtLogin") as? Bool ?? true
         firstSeen = d.dictionary(forKey: "firstSeen") as? [String: Double]
         lastOpened = d.object(forKey: "lastOpened") as? Double ?? Date().timeIntervalSince1970
-        if folder.isEmpty { folder = Store.suggestFolder() }
     }
 
     static func defaultName() -> String {
