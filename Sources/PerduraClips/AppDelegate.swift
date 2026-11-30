@@ -11,6 +11,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     private var timer: Timer?
     private var hotKey: HotKey?
     private var keyMonitor: Any?
+    private let promiseQueue: OperationQueue = {
+        let q = OperationQueue()
+        q.qualityOfService = .userInitiated
+        return q
+    }()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -25,7 +30,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
             // Drops onto the menu bar icon: the button's window forwards
             // dragging-destination calls to its delegate.
-            button.window?.registerForDraggedTypes([.fileURL, .URL, .string])
+            button.window?.registerForDraggedTypes(
+                [.fileURL, .URL, .string, .png, .tiff]
+                    + NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) })
             button.window?.delegate = self
         }
 
@@ -145,8 +152,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
             model.sendFiles(urls)
             return true
         }
+        // Files that are only promised (the screenshot thumbnail, Photos, some browsers).
+        if let promises = pb.readObjects(forClasses: [NSFilePromiseReceiver.self]) as? [NSFilePromiseReceiver],
+           !promises.isEmpty {
+            let folder = Store.promiseFolder()
+            for promise in promises {
+                promise.receivePromisedFiles(atDestination: folder, options: [:], operationQueue: promiseQueue) { [weak self] url, error in
+                    guard error == nil else { return }
+                    Task { @MainActor in self?.model.sendFiles([url]) }
+                }
+            }
+            return true
+        }
         if let urls = pb.readObjects(forClasses: [NSURL.self], options: nil) as? [URL], let u = urls.first {
             model.sendText(u.absoluteString)
+            return true
+        }
+        if pb.string(forType: .string) == nil, let png = AppModel.pngFromPasteboard(pb) {
+            model.sendImage(png, label: "Dropped image")
             return true
         }
         if let s = pb.string(forType: .string), !s.isEmpty {

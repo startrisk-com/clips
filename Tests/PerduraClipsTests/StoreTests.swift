@@ -67,6 +67,14 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(items.last?.kind, .image)
     }
 
+    func testDroppedFileIsStagedUnderItsSuggestedName() throws {
+        let src = try tempDir().appendingPathComponent("tmp123.png")
+        try Data("png".utf8).write(to: src)
+        let staged = try XCTUnwrap(Store.stageCopy(of: src, name: "Screenshot 2026-11-30 at 1.12.15 pm.png"))
+        XCTAssertEqual(staged.lastPathComponent, "Screenshot 2026-11-30 at 1.12.15 pm.png")
+        XCTAssertEqual(try Data(contentsOf: staged), Data("png".utf8))
+    }
+
     func testMissingFolderListsEmpty() {
         XCTAssertTrue(Store.list(URL(fileURLWithPath: "/nope/not/here")).isEmpty)
     }

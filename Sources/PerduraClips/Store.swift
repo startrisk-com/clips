@@ -226,4 +226,26 @@ enum Store {
         items.sort { $0.date != $1.date ? $0.date > $1.date : $0.name < $1.name }
         return Array(items.prefix(limit))
     }
+
+    /// Copies a dropped file out of a temporary location (a file promise, or a file that the
+    /// drag only lends us) into a folder of our own, keeping `name` if given.
+    static func stageCopy(of url: URL, name: String? = nil) -> URL? {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent("PerduraClips-drop-\(UUID().uuidString)")
+        do {
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            let dest = dir.appendingPathComponent(name ?? url.lastPathComponent)
+            try fm.copyItem(at: url, to: dest)
+            return dest
+        } catch {
+            return nil
+        }
+    }
+
+    /// A fresh temporary folder for file promises to be written into.
+    static func promiseFolder() -> URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("PerduraClips-drop-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
 }
