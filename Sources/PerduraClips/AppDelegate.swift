@@ -59,7 +59,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         // ⌘V and Esc while the popover is open.
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, self.popover.isShown else { return event }
-            if event.keyCode == 53 { self.popover.performClose(nil); return nil } // Esc
+            if event.keyCode == 53 { // Esc clears a selection first, then closes
+                if self.model.selection.isEmpty { self.popover.performClose(nil) } else { self.model.clearSelection() }
+                return nil
+            }
             if event.modifierFlags.contains(.command), event.charactersIgnoringModifiers?.lowercased() == "v" {
                 let editing = self.popover.contentViewController?.view.window?.firstResponder is NSTextView
                 let pb = NSPasteboard.general
@@ -110,6 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     }
 
     func popoverDidClose(_ notification: Notification) {
+        model.clearSelection()
         model.markRead()
     }
 

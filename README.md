@@ -31,7 +31,8 @@ It updates itself from this repo's releases (checks daily; Settings › Check no
 - ⌘V in the window sends whatever is copied: Finder files, a screenshot, an image, text, a link.
 - ⌃⌥⌘C anywhere sends the clipboard without opening anything.
 - Type a note or a link in the box and press Return.
-- Click an item to open it; hover or right-click to copy, show in Finder or trash; drag items out.
+- Click an item to open it; hover or right-click to copy, show in Finder or trash.
+- Shift-click to select a run of items, ⌘-click to add or remove one, then drag them out to Finder, Mail or any app. Esc or a plain click clears the selection.
 - The number next to the icon counts new clips from the other person. Right-click the icon for
   the menu.
 

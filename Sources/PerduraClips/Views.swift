@@ -52,6 +52,7 @@ struct ContentView: View {
             }
         }
         .animation(.easeOut(duration: 0.15), value: model.toast)
+        .onChange(of: tab) { _ in model.clearSelection() }
     }
 
     private var header: some View {
@@ -137,7 +138,7 @@ struct ContentView: View {
                     ScrollView {
                         LazyVStack(spacing: 0) {
                             ForEach(shown) { it in
-                                ClipRow(item: it, model: model, now: ctx.date)
+                                ClipRow(item: it, model: model, now: ctx.date, list: shown)
                             }
                         }
                         .padding(.horizontal, 6)
@@ -166,10 +167,13 @@ struct ClipRow: View {
     let item: ClipItem
     @ObservedObject var model: AppModel
     let now: Date
+    /// The rows as shown, for shift-click ranges and multi-clip drags.
+    let list: [ClipItem]
     @State private var hover = false
 
     var mine: Bool { model.isMine(item) }
     var unread: Bool { model.unread.contains(item.name) }
+    var selected: Bool { model.selection.contains(item.name) }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -189,25 +193,50 @@ struct ClipRow: View {
         .padding(.vertical, 6)
         .padding(.leading, 2)
         .padding(.trailing, 8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(hover ? Color.primary.opacity(0.06) : Color.clear))
-        .contentShape(Rectangle())
-        .onHover { hover = $0 }
-        .onTapGesture { model.open(item) }
-        .onDrag { dragProvider() }
-        .contextMenu {
-            Button(item.kind == .link ? "Open link" : "Open") { model.open(item) }
-            Button(item.kind == .link ? "Copy link" : "Copy") { model.copy(item) }
-            Button("Show in Finder") { model.reveal(item) }
-            Divider()
-            Button("Move to Trash") { model.trash(item) }
-        }
-        .help(item.kind == .link ? (item.preview ?? "") : item.name)
+        .background(RoundedRectangle(cornerRadius: 8).fill(background))
+        .overlay(
+            RowSurface(
+                passThroughTrailing: hover ? 80 : 0,
+                toolTip: item.kind == .link ? (item.preview ?? "") : item.name,
+                onHover: { hover = $0 },
+                onClick: click,
+                dragItems: { model.targets(item, in: list).map(model.dragPayload) },
+                menu: contextMenu))
         .onAppear { model.loadThumb(item) }
     }
 
-    private func dragProvider() -> NSItemProvider {
-        if let u = item.linkURL { return NSItemProvider(object: u as NSURL) }
-        return NSItemProvider(contentsOf: item.url) ?? NSItemProvider()
+    private var background: Color {
+        if selected { return Color.accentColor.opacity(hover ? 0.26 : 0.2) }
+        return hover ? Color.primary.opacity(0.06) : Color.clear
+    }
+
+    private func click(_ mods: NSEvent.ModifierFlags) {
+        var sel = model.selection
+        var anchor = model.anchor
+        let action = Selection.click(item.name, shift: mods.contains(.shift), command: mods.contains(.command),
+                                     in: list.map(\.name), selection: &sel, anchor: &anchor)
+        model.anchor = anchor
+        if sel != model.selection { model.selection = sel }
+        if action == .open { model.open(item) }
+    }
+
+    private func contextMenu() -> NSMenu {
+        let menu = NSMenu()
+        let many = model.targets(item, in: list)
+        if many.count > 1 {
+            menu.addItem(ActionMenuItem("Show \(many.count) in Finder") { model.reveal(many) })
+            menu.addItem(.separator())
+            menu.addItem(ActionMenuItem("Move \(many.count) to Trash") { model.trash(many); model.clearSelection() })
+            menu.addItem(.separator())
+            menu.addItem(ActionMenuItem("Deselect all") { model.clearSelection() })
+        } else {
+            menu.addItem(ActionMenuItem(item.kind == .link ? "Open link" : "Open") { model.open(item) })
+            menu.addItem(ActionMenuItem(item.kind == .link ? "Copy link" : "Copy") { model.copy(item) })
+            menu.addItem(ActionMenuItem("Show in Finder") { model.reveal(item) })
+            menu.addItem(.separator())
+            menu.addItem(ActionMenuItem("Move to Trash") { model.trash(item) })
+        }
+        return menu
     }
 
     @ViewBuilder private var thumb: some View {

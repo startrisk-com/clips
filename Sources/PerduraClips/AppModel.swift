@@ -15,6 +15,10 @@ final class AppModel: ObservableObject {
     @Published var showSettings = false
     /// A downloaded, checked update waiting to be installed.
     @Published var updateVersion: String?
+    /// Names of the clips selected with shift- or ⌘-click.
+    @Published var selection: Set<String> = []
+    /// Where a shift-click range starts.
+    var anchor: String?
 
     /// Set by the app delegate.
     var onUnreadChange: ((Int) -> Void)?
@@ -85,6 +89,8 @@ final class AppModel: ObservableObject {
         firstSeen = seen
         defaults.set(seen, forKey: "firstSeen")
         if next != items { items = next }
+        if !selection.isSubset(of: names) { selection.formIntersection(names) }
+        if let a = anchor, !names.contains(a) { anchor = nil }
         recomputeUnread()
         if !fresh.isEmpty { onNotify?(fresh) }
     }
@@ -231,7 +237,24 @@ final class AppModel: ObservableObject {
         onHide?()
     }
 
-    func reveal(_ it: ClipItem) { NSWorkspace.shared.activateFileViewerSelecting([it.url]) }
+    func reveal(_ it: ClipItem) { reveal([it]) }
+    func reveal(_ its: [ClipItem]) { NSWorkspace.shared.activateFileViewerSelecting(its.map(\.url)) }
+
+    func clearSelection() {
+        if !selection.isEmpty { selection = [] }
+        anchor = nil
+    }
+
+    /// The clips a drag or menu starting on `it` acts on: the selection if `it` is in it.
+    func targets(_ it: ClipItem, in list: [ClipItem]) -> [ClipItem] {
+        selection.contains(it.name) && selection.count > 1 ? list.filter { selection.contains($0.name) } : [it]
+    }
+
+    /// The URL a dragged clip puts on the pasteboard and the picture that follows the pointer.
+    func dragPayload(_ it: ClipItem) -> (url: URL, image: NSImage) {
+        let image = thumbs[it.name] ?? NSWorkspace.shared.icon(forFile: it.url.path)
+        return (it.linkURL ?? it.url, image)
+    }
 
     func copy(_ it: ClipItem) {
         let pb = NSPasteboard.general
@@ -245,8 +268,14 @@ final class AppModel: ObservableObject {
         showToast("Copied")
     }
 
-    func trash(_ it: ClipItem) {
-        do { try FileManager.default.trashItem(at: it.url, resultingItemURL: nil) } catch { showToast("Couldn't move to Trash") }
+    func trash(_ it: ClipItem) { trash([it]) }
+
+    func trash(_ its: [ClipItem]) {
+        var failed = 0
+        for it in its {
+            do { try FileManager.default.trashItem(at: it.url, resultingItemURL: nil) } catch { failed += 1 }
+        }
+        if failed > 0 { showToast(its.count > 1 ? "Couldn't move \(failed) to Trash" : "Couldn't move to Trash") }
         scan()
     }
 
