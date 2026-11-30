@@ -9,6 +9,7 @@
 #   1. A "Developer ID Application" certificate in your keychain.
 #   2. Notarisation credentials in the keychain under the profile "perdura":
 #        xcrun notarytool store-credentials perdura --key <AuthKey.p8> --key-id <ID> --issuer <UUID>
+#      (or, as in CI, NOTARY_KEY=<path to .p8> NOTARY_KEY_ID=<ID> NOTARY_ISSUER=<UUID> in the env)
 #   3. gh signed in with access to the releases repo.
 #
 # Usage: bump CFBundleShortVersionString (and CFBundleVersion) in Resources/Info.plist, then
@@ -56,7 +57,11 @@ fi
 
 echo "==> Notarising (this takes a few minutes)"
 ditto -c -k --keepParent "$APP" "$OUT/notarise.zip"
-xcrun notarytool submit "$OUT/notarise.zip" --keychain-profile "$PROFILE" --wait
+if [[ -n "${NOTARY_KEY:-}" ]]; then
+  xcrun notarytool submit "$OUT/notarise.zip" --key "$NOTARY_KEY" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --wait
+else
+  xcrun notarytool submit "$OUT/notarise.zip" --keychain-profile "$PROFILE" --wait
+fi
 xcrun stapler staple "$APP"
 spctl --assess --type execute --verbose=2 "$APP"
 
