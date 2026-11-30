@@ -64,14 +64,17 @@ struct ContentView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 200)
+                .controlSize(.small)
+                .fixedSize() // its natural width, so it never runs into the gear
             }
             Button {
                 model.showSettings.toggle()
             } label: {
-                Image(systemName: "gearshape")
+                Image(systemName: "gearshape").frame(width: 24, height: 24)
             }
             .buttonStyle(.borderless)
+            .fixedSize()
+            .layoutPriority(1)
             .help("Settings")
         }
         .padding(.horizontal, 12)
