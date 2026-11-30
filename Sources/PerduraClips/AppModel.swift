@@ -143,7 +143,10 @@ final class AppModel: ObservableObject {
     }
 
     func sendFiles(_ urls: [URL]) {
-        guard let dir = requireFolder(), !urls.isEmpty else { return }
+        guard let dir = requireFolder(), !urls.isEmpty else {
+            urls.forEach(Store.discardStaged)
+            return
+        }
         let sender = name
         showToast(urls.count == 1 ? "Sending \(urls[0].lastPathComponent)…" : "Sending \(urls.count) files…")
         Task.detached(priority: .userInitiated) {
@@ -151,6 +154,7 @@ final class AppModel: ObservableObject {
             var failed: String?
             for u in urls {
                 do { try Store.saveFile(dir, sender: sender, source: u); ok += 1 } catch { failed = u.lastPathComponent }
+                Store.discardStaged(u) // temp copies of dropped screenshots etc.; never the user's own files
             }
             let okCount = ok
             let failedName = failed

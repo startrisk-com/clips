@@ -75,6 +75,17 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: staged), Data("png".utf8))
     }
 
+    func testOnlyStagedDropsAreDiscarded() throws {
+        let own = try tempDir().appendingPathComponent("mine.txt")
+        try Data("x".utf8).write(to: own)
+        Store.discardStaged(own)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: own.path))
+
+        let staged = try XCTUnwrap(Store.stageCopy(of: own))
+        Store.discardStaged(staged)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: staged.deletingLastPathComponent().path))
+    }
+
     func testMissingFolderListsEmpty() {
         XCTAssertTrue(Store.list(URL(fileURLWithPath: "/nope/not/here")).isEmpty)
     }

@@ -248,4 +248,15 @@ enum Store {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
+
+    /// Removes a copy that stageCopy or a file promise put in our own temporary drop folder.
+    /// Anything else (a file the user dropped from Finder) is left alone.
+    static func discardStaged(_ url: URL) {
+        let folder = url.deletingLastPathComponent()
+        let tmp = FileManager.default.temporaryDirectory.standardizedFileURL.resolvingSymlinksInPath()
+        guard folder.lastPathComponent.hasPrefix("PerduraClips-drop-"),
+              folder.deletingLastPathComponent().standardizedFileURL.resolvingSymlinksInPath() == tmp
+        else { return }
+        try? FileManager.default.removeItem(at: folder)
+    }
 }
