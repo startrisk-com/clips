@@ -15,7 +15,7 @@ the web:
 
 ## Install
 
-1. Download [Perdura-Clips.zip](https://github.com/startrisk-com/perdura-clips/releases/latest/download/Perdura-Clips.zip),
+1. Download [Perdura-Clips.zip](https://github.com/startrisk-com/clips/releases/latest/download/Perdura-Clips.zip),
    unzip, and move **Perdura Clips.app** to Applications. It's signed and notarised; macOS 13+,
    Apple Silicon and Intel.
 2. Sync a shared folder: in SharePoint/OneDrive on the web, open the folder you'll both use and

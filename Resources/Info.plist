@@ -16,7 +16,7 @@
 	<key>LSMinimumSystemVersion</key><string>13.0</string>
 	<key>LSUIElement</key><true/>
 	<key>NSHighResolutionCapable</key><true/>
-	<key>PCReleasesRepo</key><string>startrisk-com/perdura-clips</string>
+	<key>PCReleasesRepo</key><string>startrisk-com/clips</string>
 	<key>NSHumanReadableCopyright</key><string>Perdura</string>
 </dict>
 </plist>

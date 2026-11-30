@@ -20,7 +20,7 @@ final class Updater {
 
     /// Where releases are published: PCReleasesRepo in Info.plist (scripts/release.sh reads it too).
     static let releasesRepo = Bundle.main.object(forInfoDictionaryKey: "PCReleasesRepo") as? String
-        ?? "startrisk-com/perdura-clips"
+        ?? "startrisk-com/clips"
     private static let latestURL = URL(string: "https://api.github.com/repos/\(releasesRepo)/releases/latest")!
     private static let automaticKey = "checkForUpdates"
     private var timer: Timer?
